@@ -11,7 +11,7 @@
 
   T('t-so100', 1, 'Các số đến 100, tia số', '🔢', {
     lesson: [
-      { t: 'Chục và đơn vị', h: `${V.blocks(35)}<p>Số <b>35</b> gồm <b>3 chục</b> và <b>5 đơn vị</b>.</p><p>35 = 30 + 5</p>`, say: 'Số ba mươi lăm gồm ba chục và năm đơn vị.' },
+      { t: 'Chục và đơn vị', h: `${V.blocks(35, { lab: 1 })}<p>Số <b>35</b> gồm <b>3 chục</b> và <b>5 đơn vị</b>.</p><p>35 = 30 + 5</p>`, say: 'Số ba mươi lăm gồm ba chục và năm đơn vị.' },
       { t: 'Tia số', h: `${V.line(0, 10, 1, 6)}<p>Trên tia số, càng đi về <b>bên phải</b> số càng <b>lớn</b>.</p>`, say: 'Trên tia số, càng đi về bên phải, số càng lớn.' },
       { t: 'Số liền trước, số liền sau', h: `${V.line(24, 30, 1, 27)}<p>Liền trước của 27 là <b>26</b> (bớt 1).<br>Liền sau của 27 là <b>28</b> (thêm 1).</p>`, say: 'Muốn tìm số liền trước, con bớt một. Muốn tìm số liền sau, con thêm một.' },
       { t: 'So sánh hai số', h: `<p class="huge">52 &gt; 48</p><p>So <b>chục trước</b>: 5 chục lớn hơn 4 chục.<br>Chục bằng nhau thì mới so đơn vị.</p>`, say: 'Con so sánh hàng chục trước. Hàng chục bằng nhau thì so hàng đơn vị.' }],
@@ -20,7 +20,7 @@
       () => { const n = R(11, 99); return C(`Số liền trước của ${n} là số nào?`, n - 1, near(n - 1, [1, 2, 10]), { ex: 'Liền trước thì bớt 1.' }); },
       () => { const a = R(2, 9), b = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), n = a * 10 + b; return C(`Số gồm ${a} chục và ${b} đơn vị là số nào?`, n, near(n, [1, 10, 9]), { ex: `${a} chục là ${a * 10}, thêm ${b} được ${n}.` }); },
       () => { const n = R(11, 99), m = R(0, 3) ? R(11, 99) : n, s = n > m ? '>' : n < m ? '<' : '='; return C(`Điền dấu: ${n} … ${m}`, s, ['>', '<', '='], { ex: 'So hàng chục trước, rồi đến hàng đơn vị.' }); },
-      () => { const n = R(12, 99); return C('Có bao nhiêu khối vuông nhỏ?', n, near(n, [1, 10, 2]), { v: V.blocks(n), ex: `${Math.floor(n / 10)} chục và ${n % 10} đơn vị.` }); }])(),
+      () => { const n = R(12, 99); return C('Có tất cả bao nhiêu khối vuông nhỏ?', n, near(n, [1, 10, 2]), { v: V.blocks(n), ex: `${Math.floor(n / 10)} chục và ${n % 10} đơn vị.` }); }])(),
     typing: () => pick([() => { const n = R(10, 98); return { p: `Liền sau của ${n}`, a: '' + (n + 1) }; }, () => { const n = R(11, 99); return { p: `Liền trước của ${n}`, a: '' + (n - 1) }; }, () => { const a = R(1, 9), b = R(0, 9); return { p: `${a} chục ${b} đơn vị`, a: '' + (a * 10 + b) }; }])(),
     pairs: () => uniq(6, () => { const a = R(1, 9), b = R(1, 9); return [`${a} chục ${b} đơn vị`, '' + (a * 10 + b)]; }, x => x[1]),
     order: () => asc(10, 99),
@@ -95,9 +95,12 @@
   const add2 = () => { let a, b; do { a = R(12, 79); b = R(5, 59); } while (a + b > 100 || a % 10 + b % 10 < 10); return [a, b]; };
   const sub2 = () => { let a, b; do { a = R(21, 99); b = R(5, 79); } while (a - b < 1 || a % 10 >= b % 10); return [a, b]; };
   T('t-congtru100', 1, 'Cộng, trừ có nhớ đến 100', '🎢', {
+    col: () => { if (R(0, 1)) { const [a, b] = add2(); return a + b < 100 ? [a, '+', b] : [47, '+', 38]; } const [a, b] = sub2(); return [a, '−', b]; },
     lesson: [
       { t: 'Cộng có nhớ', h: `${V.col(36, '+', 27, 63)}<p>6 + 7 = 13, viết <b>3</b> nhớ <b>1</b>.<br>3 + 2 = 5, thêm 1 bằng <b>6</b>.</p>`, say: 'Sáu cộng bảy bằng mười ba, viết ba nhớ một. Ba cộng hai bằng năm, thêm một bằng sáu.' },
       { t: 'Trừ có nhớ', h: `${V.col(52, '−', 28, 24)}<p>2 không trừ được 8, lấy 12 − 8 = 4, viết <b>4</b> nhớ <b>1</b>.<br>2 thêm 1 là 3; 5 − 3 = <b>2</b>.</p>`, say: 'Hai không trừ được tám, lấy mười hai trừ tám bằng bốn, viết bốn nhớ một. Hai thêm một bằng ba, năm trừ ba bằng hai.' },
+      { t: 'Thần chú cộng có nhớ', h: `<div class="poem"><p>Cộng từ phải sang,</p><p>đủ mười thì nhớ,</p><p>một bay sang hàng,</p><p>đừng quên cộng vào!</p></div>`, say: 'Cộng từ phải sang, đủ mười thì nhớ, một bay sang hàng, đừng quên cộng vào!' },
+      { t: 'Thần chú trừ có nhớ', h: `<div class="poem"><p>Trên bé hơn dưới,</p><p>mượn mười mà trừ,</p><p>nhớ một sang bên,</p><p>thêm vào số trừ!</p></div>`, say: 'Trên bé hơn dưới, mượn mười mà trừ, nhớ một sang bên, thêm vào số trừ!' },
       { t: 'Ba điều cần nhớ', h: `<ol><li>Đặt chục thẳng chục, đơn vị thẳng đơn vị.</li><li>Tính từ <b>phải sang trái</b>.</li><li>Đừng quên <b>nhớ 1</b>!</li></ol>`, say: 'Đặt thẳng cột, tính từ phải sang trái, và đừng quên nhớ một.' }],
     gen: () => { if (R(0, 1)) { const [a, b] = add2(), r = a + b; return C(`Tính: ${a} + ${b} = ?`, r, shuffle([r, r - 10, r + 1, r + 10]), { v: V.col(a, '+', b), k: `${a}+${b}`, ex: `Nhớ 1 sang hàng chục: ${a} + ${b} = ${r}` }); } const [a, b] = sub2(), r = a - b; return C(`Tính: ${a} − ${b} = ?`, r, [...new Set([r, r + 10, r + 1, Math.abs(r - 10) === r ? r + 2 : Math.abs(r - 10)])].sort(() => Math.random() - .5), { v: V.col(a, '−', b), ex: `Thử lại: ${r} + ${b} = ${a}` }); },
     typing: () => { if (R(0, 1)) { const [a, b] = add2(); return { p: `${a} + ${b}`, a: '' + (a + b) }; } const [a, b] = sub2(); return { p: `${a} − ${b}`, a: '' + (a - b) }; },
@@ -172,7 +175,7 @@
 
   T('t-so1000', 2, 'Các số đến 1000', '🏰', {
     lesson: [
-      { t: 'Trăm, chục, đơn vị', h: `${V.blocks(243)}<p><b>243</b> gồm 2 trăm, 4 chục, 3 đơn vị.<br>243 = 200 + 40 + 3</p>`, say: 'Hai trăm bốn mươi ba gồm hai trăm, bốn chục, ba đơn vị.' },
+      { t: 'Trăm, chục, đơn vị', h: `${V.blocks(243, { lab: 1 })}<p><b>243</b> gồm 2 trăm, 4 chục, 3 đơn vị.<br>243 = 200 + 40 + 3</p>`, say: 'Hai trăm bốn mươi ba gồm hai trăm, bốn chục, ba đơn vị.' },
       { t: '10 trăm là 1 nghìn', h: `<p>10 đơn vị = 1 chục<br>10 chục = 1 trăm<br>10 trăm = <b>1 nghìn</b> (1000)</p>`, say: 'Mười trăm bằng một nghìn.' },
       { t: 'So sánh', h: `<p class="huge">367 &gt; 359</p><p>So <b>trăm</b>, bằng nhau thì so <b>chục</b>, rồi đến <b>đơn vị</b>.</p>`, say: 'So hàng trăm trước, rồi hàng chục, rồi hàng đơn vị.' }],
     gen: () => pick([
@@ -199,6 +202,7 @@
   });
 
   T('t-congtru1000', 2, 'Cộng, trừ trong phạm vi 1000', '🚀', {
+    col: () => { const a = R(120, 600), b = R(101, 380); return R(0, 1) ? [a, '+', b] : [a + b, '−', b]; },
     lesson: [
       { t: 'Đặt tính rồi tính', h: `${V.col(346, '+', 229, 575)}<p>6 + 9 = 15, viết 5 nhớ 1.<br>4 + 2 = 6, thêm 1 bằng 7.<br>3 + 2 = 5.</p>`, say: 'Tính từ phải sang trái, và nhớ một sang hàng bên cạnh.' },
       { t: 'Phép trừ', h: `${V.col(452, '−', 136, 316)}<p>12 − 6 = 6, nhớ 1.<br>3 thêm 1 là 4; 5 − 4 = 1.<br>4 − 1 = 3.</p>`, say: 'Mười hai trừ sáu bằng sáu, nhớ một. Ba thêm một bằng bốn, năm trừ bốn bằng một. Bốn trừ một bằng ba.' }],
@@ -216,5 +220,59 @@
       () => { const n = K.sample(names, 2), a = R(4, 7), b = R(1, 3), e = pick(['🍎', '🐟', '⭐']); return C(`${n[0]} hơn ${n[1]} mấy ${e}?`, a - b, near(a - b, [1, 2, 3], 1), { v: V.pict([[n[0], e, a], [n[1], e, b]]), ex: `${a} − ${b} = ${a - b}` }); },
       () => { const [h, q, a] = pick([['🔴🔴🔴', 'được bóng đỏ', 'Chắc chắn'], ['🔴🔴🔴', 'được bóng xanh', 'Không thể'], ['🔴🔵🔴', 'được bóng xanh', 'Có thể'], ['🔵🔵🔵', 'được bóng xanh', 'Chắc chắn'], ['🟡🔵🔴', 'được bóng vàng', 'Có thể'], ['🟡🟡🔵', 'được bóng đỏ', 'Không thể']]); return C(`Nhắm mắt lấy 1 quả bóng: … ${q}.`, a, ['Chắc chắn', 'Có thể', 'Không thể'], { v: V.big(h) }); }])(),
     group: () => ({ type: 'group', p: 'Kéo vào đúng nhóm', bins: ['Chắc chắn', 'Có thể', 'Không thể'], items: [['Mặt Trời mọc ở phía đông', 0], ['Sau thứ Hai là thứ Ba', 0], ['Ngày mai trời mưa', 1], ['Gieo xúc xắc được mặt 6 chấm', 1], ['Con cá biết đọc sách', 2], ['Tháng 2 có 35 ngày', 2]] })
+  });
+
+  /* Chu vi, diện tích thuộc chương trình lớp 3; ở đây chỉ làm quen bằng hình */
+  T('t-chuvi', 3, 'Làm quen chu vi, diện tích', '🐜', {
+    lesson: [
+      { t: 'Chu vi: vòng quanh bên ngoài', h: `${V.rect(5, 3, { blank: 1, side: 4 })}<p><b class="c1">Chu vi</b> là độ dài <b>một vòng quanh</b> hình.<br>5 + 3 + 5 + 3 = 16 (cm)</p>`, say: 'Chu vi là độ dài một vòng quanh bên ngoài hình.' },
+      { t: 'Diện tích: phần bên trong', h: `${V.rect(5, 3, { tile: 1 })}<p><b class="c3">Diện tích</b> là phần <b>bên trong</b> hình.<br>3 hàng, mỗi hàng 5 ô: 5 + 5 + 5 = 15 (ô vuông)</p>`, say: 'Diện tích là phần bên trong hình. Có ba hàng, mỗi hàng năm ô, được mười lăm ô vuông.' }],
+    gen: () => { const h = R(2, 4), w = R(h + 1, 6); return pick([
+      () => { const r = 2 * (w + h); return C(`Bạn kiến bò một vòng quanh hình chữ nhật dài ${w} cm, rộng ${h} cm. Kiến bò bao nhiêu cm?`, r + ' cm', shuffle([...new Set([r, w + h, r + 2, r - 2, w * h])].slice(0, 4)).map(x => x + ' cm'), { v: V.rect(w, h, { blank: 1, side: 2 }), ex: `${w} + ${h} + ${w} + ${h} = ${r}` }); },
+      () => C('Có bao nhiêu ô vuông nhỏ bên trong hình?', w * h, near(w * h, [1, w, 2], 1), { v: V.rect(w, h, { tile: 1 }), g: [w, h], ex: `Mỗi hàng ${w} ô, có ${h} hàng.` }),
+      () => { const [e, p, a] = pick([['🏡', 'Làm hàng rào quanh khu vườn', 'Chu vi'], ['🧱', 'Lát gạch kín nền nhà', 'Diện tích'], ['🏃', 'Chạy một vòng quanh sân', 'Chu vi'], ['🎨', 'Sơn kín bức tường', 'Diện tích'], ['🖼️', 'Viền khung quanh bức tranh', 'Chu vi']]); return C(`${p}: cần biết chu vi hay diện tích?`, a, ['Chu vi', 'Diện tích'], { v: V.big(e), ex: 'Vòng quanh bên ngoài là chu vi, phần bên trong là diện tích.' }); }])(); },
+    typing: () => { const h = R(2, 5), w = R(h + 1, 8); return { p: `Hình chữ nhật dài ${w} cm, rộng ${h} cm. Đi một vòng là … cm`, a: '' + 2 * (w + h) }; },
+    group: () => ({ type: 'group', p: 'Việc này liên quan tới chu vi hay diện tích?', bins: ['Chu vi (vòng quanh)', 'Diện tích (bên trong)'], items: [['rào quanh vườn', 0], ['viền quanh khăn', 0], ['chạy quanh sân', 0], ['lát kín nền nhà', 1], ['sơn kín bức tường', 1], ['trải thảm kín phòng', 1]] })
+  });
+
+  /* Tìm x: chỉ cộng và trừ. k: 0 là x + a = b, 1 là x − a = b, 2 là a − x = b, 3 là a + x = b */
+  const X = '<span class="xx">x</span>';
+  const eqx = K.eqx = (k, a, b) => [`x + ${a} = ${b}`, `x − ${a} = ${b}`, `${a} − x = ${b}`, `${a} + x = ${b}`][k];
+  const valx = K.valx = (k, a, b) => k === 1 ? b + a : k === 2 ? a - b : b - a;
+  const rx = (ks = [0, 1, 2, 3, 0, 1]) => { const k = pick(ks), top = R(0, 3) ? 20 : 60, w = R(6, top), p = R(2, w - 2); return k === 1 ? [k, p, w - p] : k === 2 ? [k, w, p] : [k, p, w]; };
+  const hx = (...q) => eqx(...q).replace('x', X);
+  T('t-timx', 3, 'Làm quen tìm x', '🎁', {
+    lesson: [
+      { t: 'x là gì?', h: `<p class="huge">${X} + 2 = 10</p>${V.big('🎁')}<p><b>x</b> là một <b>số bí mật</b> trốn trong hộp quà. Tìm x là tìm xem số nào đang trốn.</p>`, say: 'x là một số bí mật trốn trong hộp quà. Tìm x là tìm xem số nào đang trốn.' },
+      { t: 'x ở phép cộng', h: `<p class="huge">${X} + 2 = 10</p>${V.whole(10, 'x', 2)}<p>Muốn tìm <b>số hạng</b>, lấy <b>tổng trừ số hạng kia</b>.<br>x = 10 − 2 = <b class="c1">8</b></p>`, say: 'Muốn tìm số hạng, lấy tổng trừ số hạng kia. x bằng 10 − 2, bằng 8.' },
+      { t: 'x đứng đầu phép trừ', h: `<p class="huge">${X} − 6 = 8</p>${V.whole('x', 6, 8)}<p>Muốn tìm <b>số bị trừ</b>, lấy <b>hiệu cộng số trừ</b>.<br>x = 8 + 6 = <b class="c1">14</b></p>`, say: 'Muốn tìm số bị trừ, lấy hiệu cộng số trừ. x bằng 8 + 6, bằng 14.' },
+      { t: 'x đứng sau dấu trừ', h: `<p class="huge">15 − ${X} = 9</p>${V.whole(15, 'x', 9)}<p>Muốn tìm <b>số trừ</b>, lấy <b>số bị trừ trừ hiệu</b>.<br>x = 15 − 9 = <b class="c1">6</b></p>`, say: 'Muốn tìm số trừ, lấy số bị trừ, trừ đi hiệu. x bằng 15 − 9, bằng 6.' },
+      { t: 'Luôn thử lại', h: `<p>Tìm được x = 14, con thay vào chỗ x:</p><p class="huge"><span class="c1">14</span> − 6 = 8 ✅</p><p>Đúng rồi thì mở hộp quà!</p>`, say: 'Tìm được x rồi, con thay vào chỗ x để thử lại. 14 − 6 = 8. Đúng rồi!' }],
+    gen: () => pick([
+      () => { const q = rx(), v = valx(...q); return C(`Tìm x: ${hx(...q)}`, v, near(v, [1, 2, 10], 0), { ex: `Thử lại: ${eqx(...q).replace('x', v)}` }); },
+      () => { const q = rx(), v = valx(...q); return C(`Tìm x: ${hx(...q)}`, v, near(v, [1, 2, 10], 0), { ex: `Thử lại: ${eqx(...q).replace('x', v)}` }); },
+      () => { const k = pick([0, 1]), w = R(8, 20), p = R(2, Math.ceil(w / 2) - 1), q = k ? [1, p, w - p] : [0, p, w]; return C(`${hx(...q)}. Muốn tìm x, ta làm phép tính nào?`, k ? `${w - p} + ${p}` : `${w} − ${p}`, k ? [`${w - p} + ${p}`, `${w - p} − ${p}`] : [`${w} − ${p}`, `${w} + ${p}`], { ex: `x = ${valx(...q)}` }); },
+      () => { const q = rx([0, 1]), v = valx(...q); return C(`Bạn Kẹo nghĩ ra một số. Lấy số đó ${q[0] ? 'trừ' : 'cộng'} ${q[1]} thì được ${q[2]}. Số đó là mấy?`, v, near(v, [1, 2, 10], 0), { v: V.big('🎁'), ex: `Gọi số đó là x: ${eqx(...q)}` }); }])(),
+    typing: () => { const q = rx(); return { p: `Tìm x: ${hx(...q)}`, a: '' + valx(...q) }; },
+    pairs: () => uniq(6, () => { const q = rx(); return [eqx(...q), 'x = ' + valx(...q)]; }, x => x[1]),
+    group: () => { const a = uniq(3, () => eqx(...rx([1]))), b = uniq(3, () => eqx(...rx([0, 2, 3]))); return { type: 'group', p: 'Tìm x bằng phép cộng hay phép trừ?', bins: ['Phép cộng', 'Phép trừ'], items: shuffle([...a.map(x => [x, 0]), ...b.map(x => [x, 1])]) }; }
+  });
+
+  /* Bảng cửu chương: bắt đầu từ bảng 2, 5 (lớp 2), thuộc bảng nào mở thêm bảng tiếp theo */
+  const ORD = K.BCC = [2, 5, 3, 4, 6, 7, 8, 9];
+  K.bccPool = () => { const i = ORD.findIndex(n => (K.S.bcc[n] || 0) < 8); return i < 0 ? ORD : ORD.slice(0, Math.max(2, i + 1)); };
+  K.BCC_TIP = { 2: 'Đếm thêm 2. Kết quả luôn là số chẵn.', 5: 'Đếm thêm 5. Tận cùng luôn là 0 hoặc 5.', 3: 'Đếm thêm 3. Bài khó thì đổi chỗ: 3 × 5 = 5 × 3.', 4: 'Bảng 4 gấp đôi bảng 2: 2 × 6 = 12 thì 4 × 6 = 24.', 6: 'Lấy bảng 5 rồi thêm một lần nữa: 5 × 7 = 35, thêm 7 được 6 × 7 = 42.', 7: 'Lấy bảng 5 cộng bảng 2: 5 × 6 = 30, 2 × 6 = 12, vậy 7 × 6 = 42.', 8: 'Bảng 8 gấp đôi bảng 4: 4 × 6 = 24 thì 8 × 6 = 48.', 9: 'Lấy bảng 10 bớt một lần: 9 × 7 = 70 − 7 = 63. Hai chữ số cộng lại bằng 9!' };
+  const fact = () => [pick(K.bccPool()), R(1, 10)];
+  const tb = n => `<div class="tbl">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<span>${n} × ${i} = <b>${n * i}</b></span>`).join('')}</div>`;
+  T('t-cuuchuong', 3, 'Bảng cửu chương', '🏅', {
+    lesson: [
+      { t: 'Bảng cửu chương là gì?', h: `${tb(2)}<p>Đó là các phép nhân mình <b>học thuộc</b> để tính thật nhanh. Bắt đầu từ bảng 2 và bảng 5.</p>`, say: 'Bảng cửu chương là các phép nhân mình học thuộc để tính thật nhanh. Bắt đầu từ bảng hai và bảng năm.' },
+      { t: 'Mẹo 1: đếm thêm', h: `<p class="huge">2, 4, 6, 8, 10…</p><p>Bảng 2 thì đếm thêm 2. Bảng 5 thì đếm thêm 5.</p>`, say: 'Mẹo thứ nhất là đếm thêm. Bảng hai thì đếm thêm hai. Bảng năm thì đếm thêm năm.' },
+      { t: 'Mẹo 2: đổi chỗ', h: `<div class="side">${V.rect(5, 3, { tile: 1 })}${V.rect(3, 5, { tile: 1 })}</div><p class="huge">5 × 3 = 3 × 5 = 15</p><p>Thuộc một phép là biết luôn hai phép!</p>`, say: 'Mẹo thứ hai là đổi chỗ. 5 × 3 cũng bằng 3 × 5. Thuộc một phép là biết luôn hai phép.' },
+      { t: 'Học thuộc trong 3 bước', h: `<p class="huge">🔊 Đọc to</p><p class="huge">🙈 Che kết quả</p><p class="huge">❓ Trả lời câu hỏi</p><p>Mỗi ngày một bảng, chỉ 5 phút thôi!</p>`, say: 'Học thuộc trong ba bước. Đọc to, che kết quả, rồi trả lời câu hỏi. Mỗi ngày một bảng, chỉ năm phút thôi.' }],
+    gen: () => { const [a, b] = fact(), r = a * b; return R(0, 3) ? C(`${a} × ${b} = ?`, r, near(r, [a, 1, 2], 1), { ex: K.BCC_TIP[a] }) : C(`${r} : ${a} = ?`, b, near(b, [1, 2], 1), { ex: `Vì ${a} × ${b} = ${r}` }); },
+    typing: () => { const [a, b] = fact(); return R(0, 3) ? { p: `${a} × ${b} = ?`, a: '' + a * b } : { p: `${a * b} : ${a} = ?`, a: '' + b }; },
+    pairs: eqPairs(() => { const [a, b] = fact(); return [`${a} × ${b}`, '' + a * b]; }),
+    order: () => { const n = pick(K.bccPool()), s = R(1, 6); return { type: 'order', p: `Xếp các số theo cách đếm thêm ${n}`, toks: [0, 1, 2, 3, 4].map(i => '' + n * (s + i)), sep: ', ' }; }
   });
 })();

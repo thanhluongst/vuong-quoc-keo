@@ -5,6 +5,7 @@ Trang web ôn Toán, Tiếng Việt, Tiếng Anh lớp 2 bằng trò chơi, kèm
 ## Sửa nhanh
 
 - **Âm thanh riêng, lịch thi:** sửa `cau-hinh.js`. File âm thanh đặt trong `sounds/`.
+- **Phim bài giảng, lời giải từng bước, bảng cửu chương:** `js/phim.js`. **Hình minh hoạ:** `js/hinh.js`.
 - **Câu hỏi Toán / Tiếng Việt / Tiếng Anh:** `js/lop2-toan.js`, `js/lop2-tiengviet.js`, `js/lop2-tienganh.js`.
 
 ## Thêm lớp 3
@@ -23,3 +24,7 @@ Tạo `js/lop3-toan.js`, khai báo mỗi chủ đề bằng `K.topic({ id, grade
 ## Dữ liệu của bé
 
 Tên và kết quả học chỉ lưu trong trình duyệt trên máy của bé (localStorage), không gửi đi đâu.
+
+## Nguồn dùng chung
+
+Phông chữ [Lexend](https://fonts.google.com/specimen/Lexend) (SIL OFL). Ảnh 3D: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) của Microsoft (MIT).

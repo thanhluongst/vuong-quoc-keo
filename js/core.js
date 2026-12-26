@@ -27,7 +27,7 @@
 
   // ---------- lưu trữ trên trình duyệt ----------
   const KEY = 'vuong-quoc-keo-1';
-  const blank = () => ({ grade: 2, name: '', coins: 0, stickers: [], stars: {}, stats: {}, days: {}, review: [], wrong: [], typing: [], mouse: [], exams: [], done: {}, lessons: {}, set: { music: true, sfx: true, voice: true, telex: true } });
+  const blank = () => ({ grade: 2, name: '', coins: 0, stickers: [], stars: {}, stats: {}, days: {}, review: [], wrong: [], typing: [], mouse: [], exams: [], done: {}, lessons: {}, bcc: {}, set: { music: true, sfx: true, voice: true, telex: true } });
   let S;
   try { const o = JSON.parse(localStorage.getItem(KEY)) || {}; S = Object.assign(blank(), o); S.set = Object.assign(blank().set, o.set); } catch (e) { S = blank(); }
   K.S = S;
@@ -135,8 +135,16 @@
   K.say = (text, lang = 'vi', force) => {
     if (!window.speechSynthesis || (!S.set.voice && !force)) return;
     const v = K.voice(lang); if (!v) { if (force) K.toast(lang === 'vi' ? 'Máy này chưa có giọng đọc tiếng Việt. Con mở trang bằng Microsoft Edge nhé!' : 'Máy này chưa có giọng đọc tiếng Anh.'); return; }
-    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(K.plain(text)); u.voice = v; u.lang = v.lang; u.rate = lang === 'en' ? .8 : .95; u.pitch = 1.1; speechSynthesis.speak(u);
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(lang === 'vi' ? words(text) : K.plain(text)); u.voice = v; u.lang = v.lang; u.rate = lang === 'en' ? .8 : .95; u.pitch = 1.1; speechSynthesis.speak(u);
   };
+  /* đổi kí hiệu toán thành lời để giọng đọc đọc đúng */
+  const words = t => K.plain(t).replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/\+/g, ' cộng ').replace(/−/g, ' trừ ').replace(/×/g, ' nhân ').replace(/(\d) : (?=\d)/g, '$1 chia ').replace(/=/g, ' bằng ').replace(/ > /g, ' lớn hơn ').replace(/ < /g, ' bé hơn ').replace(/(\d) l\b/g, '$1 lít').replace(/\bkg\b/g, 'ki lô gam').replace(/\bcm\b/g, 'xăng ti mét').replace(/\bdm\b/g, 'đề xi mét').replace(/\bkm\b/g, 'ki lô mét').replace(/(\d) m\b/g, '$1 mét');
+  /* đọc và chờ đọc xong; máy không có giọng thì chờ đủ lâu để đọc phụ đề */
+  K.speak = (text, lang = 'vi', alive = () => true) => new Promise(res => {
+    const est = 900 + text.length * 62, v = S.set.voice && window.speechSynthesis && K.voice(lang); if (!v) return setTimeout(res, est);
+    const u = new SpeechSynthesisUtterance(lang === 'vi' ? words(text) : text); u.voice = v; u.lang = v.lang; u.rate = lang === 'en' ? .8 : .95; let d = false; const fin = () => { if (!d) { d = true; clearInterval(iv); res(); } }; u.onend = fin; u.onerror = e => e.error === 'interrupted' || e.error === 'canceled' ? fin() : setTimeout(fin, est);
+    const t0 = Date.now(), iv = setInterval(() => { if (!alive() || Date.now() - t0 > est * 2.5 + 4000) fin(); }, 200); K._u = u; speechSynthesis.speak(u);
+  });
   K.hush = () => window.speechSynthesis && speechSynthesis.cancel();
 
   // ---------- Telex ----------
@@ -180,21 +188,10 @@
   K.norm = s => String(s).toLowerCase().normalize('NFC').replace(/[.!?,;:"“”]/g, ' ').replace(/[’‘]/g, "'").trim().split(/\s+/).map(w => { const x = split(w); return x.b + x.t; }).join(' ');
 
   // ---------- hình minh hoạ ----------
-  const svg = (w, h, s, cls = '') => `<svg class="fig ${cls}" viewBox="0 0 ${w} ${h}" style="max-width:${w}px" role="img">${s}</svg>`;
+  const svg = K.svg = (w, h, s, cls = '') => `<svg class="fig ${cls}" viewBox="0 0 ${w} ${h}" style="max-width:${w}px" role="img">${s}</svg>`;
   K.V = {
     rep: (e, n, per = 10) => `<div class="emo" style="--per:${per}">${Array.from({ length: n }, () => `<span>${e}</span>`).join('')}</div>`,
     rows: (e, r, c) => `<div class="arr">${Array.from({ length: r }, () => `<div class="plate">${`<span>${e}</span>`.repeat(c)}</div>`).join('')}</div>`,
-    line: (a, b, step = 1, mark) => { const n = (b - a) / step, g = 560 / n; let s = `<path d="M15 40H605M595 32l12 8-12 8" stroke="#4b2447" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; for (let i = 0; i <= n; i++) { const v = a + i * step, x = 25 + i * g, m = v === mark; s += `<circle cx="${x}" cy="40" r="${m ? 13 : 7}" fill="${m ? '#ef476f' : '#ffc93c'}" stroke="#4b2447" stroke-width="3"/><text x="${x}" y="78" class="${m ? 'b' : ''}">${v}</text>`; } return svg(620, 92, s); },
-    ten: (a, b) => { let s = ''; for (let i = 0; i < 20; i++) { const x = 8 + (i % 10) * 34 + (i % 10 > 4 ? 8 : 0), y = 8 + Math.floor(i / 10) * 40; s += `<rect x="${x}" y="${y}" width="32" height="34" rx="8" fill="#fff" stroke="#e4cfe0" stroke-width="2"/>`; if (i < a + b) s += `<circle cx="${x + 16}" cy="${y + 17}" r="11" fill="${i < a ? '#ef476f' : '#17b890'}"/>`; } return svg(360, 92, s); },
-    blocks: n => { const h = Math.floor(n / 100), t = Math.floor(n / 10) % 10, u = n % 10; let s = '', x = 6; for (let i = 0; i < h; i++) { s += `<rect x="${x}" y="8" width="62" height="62" rx="4" fill="#ef476f"/>`; for (let k = 1; k < 10; k++) s += `<path d="M${x + k * 6.2} 8v62M${x} ${8 + k * 6.2}h62" stroke="#fff" stroke-width=".8"/>`; x += 68; } x += 4; for (let i = 0; i < t; i++) { s += `<rect x="${x}" y="8" width="9" height="62" rx="2" fill="#1b98e0"/>`; for (let k = 1; k < 10; k++) s += `<path d="M${x} ${8 + k * 6.2}h9" stroke="#fff"/>`; x += 13; } x += 8; for (let i = 0; i < u; i++) s += `<rect x="${x + (i % 3) * 14}" y="${50 - Math.floor(i / 3) * 14 + 8}" width="11" height="11" rx="2" fill="#ffb703"/>`; return svg(Math.max(x + 46, 90), 78, s); },
-    clock: (h, m) => { let s = `<circle cx="90" cy="90" r="82" fill="#fff" stroke="#ef476f" stroke-width="10"/>`; for (let i = 1; i <= 12; i++) { const a = i * Math.PI / 6; s += `<text x="${90 + 62 * Math.sin(a)}" y="${96 - 62 * Math.cos(a)}" class="cl">${i}</text>`; } const H = (h % 12 + m / 60) * 30, M = m * 6; s += `<path d="M90 90V52" stroke="#4b2447" stroke-width="8" stroke-linecap="round" transform="rotate(${H} 90 90)"/><path d="M90 90V30" stroke="#1b98e0" stroke-width="5" stroke-linecap="round" transform="rotate(${M} 90 90)"/><circle cx="90" cy="90" r="7" fill="#4b2447"/>`; return svg(180, 180, s); },
-    shape: k => { const st = 'fill="#ffd166" stroke="#4b2447" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"', nf = 'fill="none" stroke="#ef476f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"', dot = (x, y, t) => `<circle cx="${x}" cy="${y}" r="7" fill="#4b2447"/><text x="${x}" y="${y - 14}" class="b">${t}</text>`;
-      const m = { tugiac: `<path d="M30 110L50 25L150 35L175 115Z" ${st}/>`, vuong: `<rect x="50" y="20" width="100" height="100" ${st}/>`, chunhat: `<rect x="20" y="30" width="160" height="80" ${st}/>`, tamgiac: `<path d="M100 18L175 118H25Z" ${st}/>`, tron: `<circle cx="100" cy="70" r="54" ${st}/>`, ngugiac: `<path d="M100 15L165 60L140 122H60L35 60Z" ${st}/>`,
-        gapkhuc: `<path d="M20 100L75 35L125 100L180 40" ${nf}/>` + dot(20, 100, 'A') + dot(75, 35, 'B') + dot(125, 100, '') + `<text x="125" y="128" class="b">C</text>` + dot(180, 40, 'D'),
-        doanthang: `<path d="M30 70H170" ${nf}/>` + dot(30, 70, 'A') + dot(170, 70, 'B'), duongthang: `<path d="M5 70H195" ${nf}/>` + dot(60, 70, 'A') + dot(140, 70, 'B'), duongcong: `<path d="M20 100C60 0 110 140 180 40" ${nf}/>`, thanghang: `<path d="M5 70H195" ${nf}/>` + dot(35, 70, 'A') + dot(100, 70, 'B') + dot(165, 70, 'C'),
-        tru: `<path d="M50 30V108A50 16 0 0 0 150 108V30" ${st}/><ellipse cx="100" cy="30" rx="50" ry="16" fill="#ffe7a8" stroke="#4b2447" stroke-width="5"/>`, cau: `<circle cx="100" cy="70" r="54" ${st}/><path d="M46 70A54 17 0 0 0 154 70" fill="none" stroke="#4b2447" stroke-width="3"/><path d="M46 70A54 17 0 0 1 154 70" fill="none" stroke="#4b2447" stroke-width="3" stroke-dasharray="6 6"/>` };
-      return svg(200, 140, m[k]); },
-    col: (a, op, b, r) => `<div class="colop"><span>${a}</span><span><i>${op}</i>${b}</span><b>${r == null ? '?' : r}</b></div>`,
     pict: rows => `<div class="pict">${rows.map(r => `<div><b>${r[0]}</b><span>${r[1].repeat(r[2])}</span></div>`).join('')}</div>`,
     big: e => `<div class="bigemo">${e}</div>`
   };

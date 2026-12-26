@@ -27,8 +27,8 @@
   const spell = list => {
     const it = list.map(x => { const [p, a, c, e] = x.split('|'); return { p, a, c: c.split('/'), e, full: p.replace('…', a) }; });
     return {
-      gen: () => { const x = pick(it); return { p: `Điền vào chỗ trống: <b>${x.p}</b>`, a: x.a, c: shuffle(x.c), v: x.e ? V.big(x.e) : '', ex: `Viết đúng là “${x.full}”.` }; },
-      typing: () => { const x = pick(it); return { p: `Gõ lại cả cụm: ${x.p}`, h: `Chọn: ${x.c.join(' hay ')}`, e: x.e, a: x.full }; },
+      gen: () => { const x = pick(it); return { p: `Điền vào chỗ trống: <b>${x.p}</b>`, a: x.a, c: shuffle(x.c), v: x.e ? V.big(x.e) : '', ex: `Viết đúng là “${x.full}”.`, sp: [x.p, x.a, x.c, x.e] }; },
+      typing: () => { const x = pick(it); return { sp: [x.p, x.a, x.c, x.e], p: `Gõ lại cả cụm: ${x.p}`, h: `Chọn: ${x.c.join(' hay ')}`, e: x.e, a: x.full }; },
       group: () => { const b = shuffle(it).slice(0, 8), k = b.map((x, i) => i % 2 === 0); return { type: 'group', p: 'Từ nào viết đúng, từ nào viết sai?', bins: ['✅ Viết đúng', '❌ Viết sai'], items: b.map((x, i) => k[i] ? [x.full, 0] : [x.p.replace('…', pick(x.c.filter(y => y !== x.a))), 1]) }; }
     };
   };
