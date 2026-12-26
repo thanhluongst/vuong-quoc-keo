@@ -1,0 +1,1 @@
+Chép file .mp3 của gia đình vào đây, rồi mở cau-hinh.js và điền tên file (ví dụ 'sounds/dung.mp3').
